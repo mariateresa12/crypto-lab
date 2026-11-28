@@ -14,6 +14,8 @@ import os
 import ssl
 import sys
 import tempfile
+import shutil
+import subprocess
 
 from cryptography import x509
 from cryptography.hazmat.decrepit.ciphers.algorithms import TripleDES
@@ -30,6 +32,20 @@ KEYSTORE_PASSWORD = "changeit"
 
 DATA = "secret message from crypto-lab".encode("utf-8")
 
+def jceks_with_keytool() -> bool:
+    """pyjks cannot create secret-key entries, so delegate to keytool (JDK)."""
+    keytool = shutil.which("keytool")
+    if not keytool:
+        print("keytool not found: skipping secrets.jceks")
+        return False
+    if os.path.exists("secrets.jceks"):
+        os.remove("secrets.jceks")
+    subprocess.run(
+        [keytool, "-genseckey", "-alias", "aes-lab", "-keyalg", "AES", "-keysize", "128",
+         "-storetype", "JCEKS", "-keystore", "secrets.jceks",
+         "-storepass", KEYSTORE_PASSWORD, "-keypass", KEYSTORE_PASSWORD],
+        check=True, capture_output=True)
+    return True
 
 def show(label: str, data: bytes) -> None:
     hex16 = data[:16].hex()
@@ -156,14 +172,8 @@ def keystores(priv: rsa.RSAPrivateKey) -> None:
         jks.KeyStore.new("jks", [entry]).save("keystore.jks", KEYSTORE_PASSWORD)
         generated.append("keystore.jks")
 
-        # JCEKS with the hardcoded AES key.
-        # The SecretKeyEntry API varies between pyjks versions: check its documentation.
-        try:
-            sk = jks.SecretKeyEntry.new("aes-lab", HARDCODED_AES_KEY, "AES")
-            jks.KeyStore.new("jceks", [sk]).save("secrets.jceks", KEYSTORE_PASSWORD)
+        if jceks_with_keytool():
             generated.append("secrets.jceks")
-        except Exception as e:
-            print(f"JCEKS skipped ({type(e).__name__}: {e})")
     except ImportError:
         print("pyjks not installed: skipping keystore.jks and secrets.jceks")
 
