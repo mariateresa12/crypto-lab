@@ -1,0 +1,1 @@
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/wolf_demo.dir/link.d CMakeFiles/wolf_demo.dir/wolf_demo.cpp.o -o wolf_demo  /usr/lib/x86_64-linux-gnu/libwolfssl.so

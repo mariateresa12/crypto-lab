@@ -1,0 +1,4 @@
+/home/administrador/cpp/build/CMakeFiles/crypto_demo.dir
+/home/administrador/cpp/build/CMakeFiles/wolf_demo.dir
+/home/administrador/cpp/build/CMakeFiles/edit_cache.dir
+/home/administrador/cpp/build/CMakeFiles/rebuild_cache.dir
